@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide 4 | DoS vs DDoS</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;800&family=Inter:wght@300;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-color: #fcfcfc;
+            --grid-color: rgba(0, 0, 0, 0.04);
+            --accent-blue: #0984e3;
+            --accent-red: #d63031;
+            --text-dark: #1e272e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background-color: var(--bg-color); }
+
+        /* PERSISTENT BACKGROUND */
+        body {
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        .container { position: relative; z-index: 2; height: 100vh; width: 100%; padding: 40px 60px; display: flex; flex-direction: column; }
+
+        .header-area { margin-bottom: 30px; border-left: 5px solid var(--accent-red); padding-left: 20px; }
+        h1 { font-family: 'JetBrains Mono', monospace; font-size: 2.2rem; color: var(--text-dark); }
+        .status-tag { font-family: 'JetBrains Mono'; font-size: 0.8rem; color: var(--accent-red); letter-spacing: 2px; font-weight: 800; }
+
+        /* MAIN CONTENT SWITCHER */
+        .content-frame { flex: 1; position: relative; display: flex; gap: 40px; align-items: center; }
+        
+        .info-panel { flex: 1; animation: slideIn 0.6s ease-out; }
+        .visual-panel { flex: 1.2; display: flex; justify-content: center; align-items: center; background: transparent; border: none solid #eee; padding: 20px; box-shadow: none; border-radius: none; }
+        .attack-img { max-width: 100%; height: auto; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1)); }
+
+        /* TEXT STYLING */
+        h2 { font-family: 'JetBrains Mono'; color: var(--accent-red); margin-bottom: 20px; }
+        .feature-list { list-style: none; margin-bottom: 25px; }
+        .feature-list li { margin-bottom: 12px; font-size: 0.95rem; display: flex; align-items: flex-start; gap: 10px; color: #444; }
+        .feature-list i { color: var(--accent-red); margin-top: 3px; }
+        
+        .simple-idea { background: #f1f2f6; padding: 15px; border-radius: 4px; font-size: 0.9rem; border-left: 3px solid #ccc; line-height: 1.5; }
+
+        /* DDOS Hidden state */
+        #ddos-content { display: none; }
+
+        /* ANIMATIONS */
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes technicalFade { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
+
+        /* ACTION BUTTON */
+        .switch-btn {
+            background: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-family: 'JetBrains Mono';
+            font-weight: 800;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        .switch-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(214, 48, 49, 0.4); }
+
+        .nav-controls { position: fixed; bottom: 25px; width: 100%; display: flex; justify-content: space-between; padding: 0 5%; z-index: 100; }
+        .nav-btn { background: rgba(255,255,255,0.9); border: 1px solid #ddd; padding: 10px 25px; text-decoration: none; color: #000; font-family: 'JetBrains Mono'; font-size: 0.8rem; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container">
+    <div class="header-area">
+        <div class="status-tag">> THREAT_VECTORS_IDENTIFIED</div>
+        <h1>Availability Attacks</h1>
+    </div>
+
+    <div class="content-frame" id="dos-content">
+        <div class="info-panel">
+            <h2>What is a DoS?</h2>
+            <ul class="feature-list">
+                <li><i data-lucide="arrow-right"></i> <b>One Attacker → One Target:</b> A single source system.</li>
+                <li><i data-lucide="arrow-right"></i> <b>Flood Strategy:</b> Sends too many requests for the server to handle.</li>
+                <li><i data-lucide="arrow-right"></i> <b>Impact:</b> Server becomes unresponsive; legitimate users are blocked.</li>
+                <li><i data-lucide="shield-alert"></i> <b>Defense:</b> Easier to detect and block because traffic comes from one IP.</li>
+            </ul>
+            <div class="simple-idea">
+                <b>Simple Idea:</b> One person continuously knocking on a door so no one else can enter.
+            </div>
+            <button class="switch-btn" onclick="toggleAttack()">
+                <i data-lucide="users"></i> ANALYZE DISTRIBUTED ATTACK (DDoS)
+            </button>
+        </div>
+        <div class="visual-panel">
+            <img src="dos-attack.png" alt="DoS Attack Diagram" class="attack-img">
+        </div>
+    </div>
+
+    <div class="content-frame" id="ddos-content">
+        <div class="info-panel">
+            <h2 style="color: #6c5ce7;">What is a DDoS?</h2>
+            <ul class="feature-list">
+                <li><i data-lucide="arrow-right" style="color:#6c5ce7"></i> <b>Many Attackers → One Target:</b> Compromised systems (Botnets).</li>
+                <li><i data-lucide="arrow-right" style="color:#6c5ce7"></i> <b>Global Traffic:</b> Requests come from thousands of different locations.</li>
+                <li><i data-lucide="arrow-right" style="color:#6c5ce7"></i> <b>Impact:</b> Massive scale targets availability; infrastructure gets crushed.</li>
+                <li><i data-lucide="shield-alert" style="color:#6c5ce7"></i> <b>Defense:</b> Harder to stop; you can't just block one source.</li>
+            </ul>
+            <div class="simple-idea" style="border-left-color: #6c5ce7;">
+                <b>Simple Idea:</b> Thousands of people blocking all entrances at once. "The site isn't hacked — it's overwhelmed."
+            </div>
+            <button class="switch-btn" style="background:#6c5ce7;" onclick="toggleAttack()">
+                <i data-lucide="arrow-left"></i> RETURN TO SINGLE SOURCE (DoS)
+            </button>
+        </div>
+        <div class="visual-panel">
+            <img src="ddos-attack.png" alt="DDoS Attack Diagram" class="attack-img">
+        </div>
+    </div>
+</div>
+
+<div class="nav-controls">
+    <a href="slide3.html" class="nav-btn"><--</a>
+    <a href="slide5.html" class="nav-btn">--></a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+    lucide.createIcons();
+
+    function toggleAttack() {
+        const dos = document.getElementById('dos-content');
+        const ddos = document.getElementById('ddos-content');
+        
+        if (dos.style.display !== 'none') {
+            dos.style.display = 'none';
+            ddos.style.display = 'flex';
+            ddos.style.animation = 'technicalFade 0.8s forwards';
+        } else {
+            ddos.style.display = 'none';
+            dos.style.display = 'flex';
+            dos.style.animation = 'technicalFade 0.8s forwards';
+        }
+    }
+
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 50, "density": { "enable": true, "value_area": 1000 } },
+            "color": { "value": "#0984e3" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.2 },
+            "size": { "value": 2 },
+            "line_linked": { "enable": true, "distance": 150, "color": "#000", "opacity": 0.05, "width": 1 },
+            "move": { "enable": true, "speed": 1 }
+        }
+    });
+</script>
+</body>
+</html>

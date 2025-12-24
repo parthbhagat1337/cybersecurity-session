@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide 3 | Cybersecurity Teams</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;800&family=Inter:wght@300;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-color: #fcfcfc;
+            --grid-color: rgba(0, 0, 0, 0.04);
+            --accent-blue: #0984e3;
+            --accent-red: #d63031;
+            --text-dark: #1e272e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background-color: var(--bg-color); transition: background 1.5s ease; }
+
+        body {
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        body.teams-active {
+            background: linear-gradient(90deg, rgba(214, 48, 49, 1.5) 0%, rgba(252, 252, 252, 3) 50%, rgba(9, 132, 227, 1.5) 100%);
+        }
+
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        
+        /* Background Tools Layer */
+        #tools-layer {
+            position: absolute; width: 100%; height: 100%; top:0; left:0;
+            z-index: 1; opacity: 0; transition: opacity 1s; display: flex;
+        }
+        .tool-side { flex: 1; position: relative; padding: 20px; }
+        .bg-icon { position: absolute; opacity: 0.15; transition: transform 0.5s; }
+
+        .container { position: relative; z-index: 2; height: 100vh; width: 100%; padding: 60px; }
+
+        .slide-title { font-family: 'JetBrains Mono', monospace; font-size: 2.5rem; margin-bottom: 20px; }
+        .blink-text { color: var(--accent-blue); animation: blink 1.5s infinite; cursor: pointer; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* CIA section stays the same */
+        #cia-section { display: none; height: 100%; position: relative; }
+        .cia-main-view { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: 400px; height: 400px; }
+        .cia-node { position: absolute; width: 60px; height: 60px; background: white; border: 2px solid #ddd; display: flex; justify-content: center; align-items: center; cursor: pointer; font-weight: 800; font-family: 'JetBrains Mono'; z-index: 10; }
+        .cia-callout { position: absolute; background: white; border-left: 4px solid var(--accent-blue); padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); font-size: 0.7rem; width: 220px; opacity: 0; transition: 0.5s; font-family: 'JetBrains Mono'; pointer-events: none;}
+
+        /* Tree Logic */
+        #tree-section { display: none; height: 100%; width: 100%; position: relative; z-index: 50; }
+        #binary-svg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+
+        .root-node { 
+            position: absolute; top: 15%; left: 50%; transform: translateX(-50%);
+            padding: 15px 40px; background: white; border: 2px solid var(--accent-blue);
+            font-family: 'JetBrains Mono'; cursor: pointer; opacity: 0; transition: 1s;
+            z-index: 100; font-weight: 800;
+        }
+
+        .branch-node {
+            position: absolute; width: 380px; padding: 25px; background: white; border: 1px solid #ddd;
+            font-family: 'JetBrains Mono'; font-size: 0.85rem; opacity: 0; transition: 0.8s;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.08); z-index: 100;
+        }
+        .attacker-style { border-top: 5px solid var(--accent-red); }
+        .defender-style { border-top: 5px solid var(--accent-blue); }
+
+        .team-quote { text-align: center; font-style: italic; color: #666; font-family: 'Inter'; width: 100%; position: absolute; bottom: 80px; opacity: 0; transition: 1s; }
+
+        .stage-triggers { position: fixed; top: 40px; right: 40px; display: flex; flex-direction: column; gap: 20px; z-index: 200; }
+        .trigger-icon { cursor: pointer; color: #ccc; transition: 0.3s; font-size: 24px;}
+        .trigger-icon:hover { color: var(--accent-blue); }
+
+        @keyframes draw { from { stroke-dasharray: 1000; stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+        .nav-controls { position: fixed; bottom: 25px; width: 100%; display: flex; justify-content: space-between; padding: 0 5%; z-index: 200; }
+        .nav-btn { background: rgba(255,255,255,0.9); border: 1px solid #ddd; padding: 10px 25px; text-decoration: none; color: #000; font-family: 'JetBrains Mono'; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div id="tools-layer">
+    <div class="tool-side" id="attacker-side"></div>
+    <div class="tool-side" id="defender-side"></div>
+</div>
+
+<div class="stage-triggers">
+    <div class="trigger-icon" id="tri-icon" onclick="switchToCIA()"><i data-lucide="triangle"></i></div>
+    <div class="trigger-icon" id="shield-icon" onclick="switchToTree()" style="display:none;"><i data-lucide="shield"></i></div>
+</div>
+
+<div class="container">
+    <div id="def-section">
+        <h1 class="slide-title">What is <span class="blink-text" onclick="revealDef()">Cybersecurity</span>?</h1>
+        <div id="def-content" style="display:none;">
+            <ul style="list-style:none; line-height:2; font-family:'JetBrains Mono'; margin-bottom:20px;">
+                <li>Cybersecurity is the practice of protecting:</li>
+                <li>• <b>Systems:</b> Computers, Servers, Networks</li>
+                <li>• <b>Data:</b> Messages, Files, Credentials</li>
+                <li>• <b>Services:</b> Apps, Websites, Communication</li>
+            </ul>
+            <p style="font-style:italic; border-left:3px solid var(--accent-blue); padding-left:15px; color:#666;">“Cybersecurity exists because the internet connects everyone — including attackers.”</p>
+        </div>
+    </div>
+
+    <div id="cia-section">
+        <h1 class="slide-title">The Core of CyberSecurity : CIA Triad</h1>
+        <div class="cia-main-view">
+            <svg style="position:absolute; width:100%; height:100%; opacity:1; pointer-events:none;">
+                <line x1="50%" y1="50" x2="15%" y2="300" stroke="#ddd" stroke-width="2" id="cia-svg" style="opacity:0; transition:1s;" />
+                <line x1="50%" y1="50" x2="85%" y2="300" stroke="#ddd" stroke-width="2" id="cia-svg2" style="opacity:0; transition:1s;" />
+                <line x1="15%" y1="300" x2="85%" y2="300" stroke="#ddd" stroke-width="2" id="cia-svg3" style="opacity:0; transition:1s;" />
+            </svg>
+            <div class="cia-node" style="top:20px; left:50%; transform:translateX(-50%);" onclick="toggleCIA('c')">C</div>
+            <div class="cia-node" style="top:270px; left:0;" onclick="toggleCIA('i')">I</div>
+            <div class="cia-node" style="top:270px; right:0;" onclick="toggleCIA('a')">A</div>
+
+            <div id="callout-c" class="cia-callout" style="top: 10px; left: 100%; transform: translateX(-50%);">
+                <b>Confidentiality:</b><br>• Ensures information is seen only by authorized users. <br>• Prevents data leaks and spying<br>• Ex: Instagram:Only the sender and receiver should read the message.
+            </div>
+            <div id="callout-i" class="cia-callout" style="top: 250px; left: -240px;">
+                <b>Integrity:</b><br>• Ensures information is accurate and not altered. <br>• Prevents tampering or manipulation.<br>• Ensures data received = data sent.<br>• Example:A message should not change from “Hi” to something else during transit.
+            </div>
+            <div id="callout-a" class="cia-callout" style="top: 350px; right: -240px;">
+                <b>Availability:</b><br>• Ensures systems and data are accessible when needed. <br>• Prevents downtime and service disruption.<br>• Instagram should load and deliver messages whenever users need it.
+            </div>
+        </div>
+    </div>
+
+    <div id="tree-section">
+        <svg id="binary-svg"></svg>
+        <div class="root-node blink-text" id="cyber-root" onclick="animateBinaryTree()">CYBERSECURITY</div>
+        
+        <div class="branch-node attacker-style" id="box-attacker" style="top:45%; left:5%;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; color:var(--accent-red)">
+                <i data-lucide="skull"></i> <b>ATTACKER'S ROLE (Red Team)</b>
+            </div>
+            <b>Looks for weaknesses:</b><br>
+            • Human mistakes & Misconfigurations<br>
+            • Unprotected systems<br><br>
+            <b>Techniques:</b> Phishing, Malware, DoS/DDoS<br><br>
+            <b style="color:var(--accent-red)">> Needs one successful failure</b>
+        </div>
+
+        <div class="branch-node defender-style" id="box-defender" style="top:45%; right:5%;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; color:var(--accent-blue)">
+                <i data-lucide="shield-check"></i> <b>DEFENDER'S ROLE (Blue Team)</b>
+            </div>
+            <b>Primary Task:</b><br>
+            • Protects systems/users | Monitors activity<br>
+            • Detects suspicious behavior<br>
+            • Responds to incidents<br><br>
+            <b style="color:var(--accent-blue)">> Needs continuous effort</b>
+        </div>
+
+        <div class="team-quote" id="final-quote">
+            “Attackers need one mistake. Defenders must be right every time.”
+        </div>
+    </div>
+</div>
+
+<div class="nav-controls">
+    <a href="slide2.html" class="nav-btn"><--</a>
+    <a href="slide4.html" class="nav-btn">--></a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+    lucide.createIcons();
+
+    function revealDef() { document.getElementById('def-content').style.display = 'block'; }
+
+    function switchToCIA() {
+        document.getElementById('def-section').style.display = 'none';
+        document.getElementById('cia-section').style.display = 'block';
+        document.getElementById('tri-icon').style.display = 'none';
+        document.getElementById('shield-icon').style.display = 'block';
+        setTimeout(() => { 
+            document.getElementById('cia-svg').style.opacity = '1';
+            document.getElementById('cia-svg2').style.opacity = '1';
+            document.getElementById('cia-svg3').style.opacity = '1';
+        }, 500);
+    }
+
+    function toggleCIA(id) { document.getElementById('callout-'+id).style.opacity = '1'; }
+
+    // Icons to populate background
+    const redIcons = ['skull', 'bomb', 'Zap', 'Ghost', 'X-circle'];
+    const blueIcons = ['shield', 'lock', 'Key', 'eye', 'check-circle'];
+
+    function createBGIcons() {
+        const aSide = document.getElementById('attacker-side');
+        const dSide = document.getElementById('defender-side');
+        
+        for(let i=0; i<15; i++) {
+            const iconR = document.createElement('div');
+            iconR.className = 'bg-icon';
+            iconR.innerHTML = `<i data-lucide="${redIcons[Math.floor(Math.random()*redIcons.length)]}"></i>`;
+            iconR.style.left = Math.random() * 80 + '%';
+            iconR.style.top = Math.random() * 80 + '%';
+            iconR.style.color = 'var(--accent-red)';
+            aSide.appendChild(iconR);
+
+            const iconB = document.createElement('div');
+            iconB.className = 'bg-icon';
+            iconB.innerHTML = `<i data-lucide="${blueIcons[Math.floor(Math.random()*blueIcons.length)]}"></i>`;
+            iconB.style.left = Math.random() * 80 + '%';
+            iconB.style.top = Math.random() * 80 + '%';
+            iconB.style.color = 'var(--accent-blue)';
+            dSide.appendChild(iconB);
+        }
+        lucide.createIcons();
+    }
+
+    function switchToTree() {
+        document.getElementById('cia-section').style.display = 'none';
+        document.body.classList.add('teams-active');
+        document.getElementById('tools-layer').style.opacity = '1';
+        document.getElementById('tree-section').style.display = 'block';
+        createBGIcons();
+        setTimeout(() => { document.getElementById('cyber-root').style.opacity = '1'; }, 100);
+    }
+
+    function animateBinaryTree() {
+        const root = document.getElementById('cyber-root');
+        root.classList.remove('blink-text');
+        
+        const svg = document.getElementById('binary-svg');
+        const rect = root.getBoundingClientRect();
+        
+        // CALCULATION FIX: Use Fixed Window positions
+        const startX = rect.left + (rect.width / 2);
+        const startY = rect.bottom;
+        const endY = window.innerHeight * 0.45;
+        const leftBoxX = window.innerWidth * 0.2;
+        const rightBoxX = window.innerWidth * 0.8;
+
+        svg.innerHTML = `
+            <path d="M ${startX} ${startY} V ${startY + 30} H ${leftBoxX} V ${endY}" stroke="var(--accent-red)" fill="none" stroke-width="2" style="animation: draw 1s forwards" />
+            <path d="M ${startX} ${startY} V ${startY + 30} H ${rightBoxX} V ${endY}" stroke="var(--accent-blue)" fill="none" stroke-width="2" style="animation: draw 1s forwards" />
+        `;
+
+        setTimeout(() => {
+            document.getElementById('box-attacker').style.opacity = '1';
+            document.getElementById('box-defender').style.opacity = '1';
+            document.getElementById('final-quote').style.opacity = '1';
+        }, 1000);
+    }
+
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 50 },
+            "color": { "value": "#0984e3" },
+            "opacity": { "value": 0.2 },
+            "size": { "value": 2 },
+            "line_linked": { "enable": true, "distance": 150, "color": "#000", "opacity": 0.05 }
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide 2 | How the Internet Works</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;800&family=Inter:wght@300;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-color: #fcfcfc;
+            --grid-color: rgba(0, 0, 0, 0.04);
+            --accent-blue: #0984e3;
+            --text-dark: #1e272e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background-color: var(--bg-color); }
+
+        /* EXACT BACKGROUND FROM PAGE 1 */
+        body {
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+        /* The Data Packet */
+        #packet-flow {
+            position: fixed;
+            width: 14px;
+            height: 14px;
+            background: var(--accent-blue);
+            box-shadow: 0 0 20px var(--accent-blue);
+            z-index: 1000;
+            pointer-events: none;
+            display: none;
+            border-radius: 2px;
+            /* smooth movement */
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 40px 5%;
+        }
+
+        header h1 { font-family: 'JetBrains Mono', monospace; font-size: 2.2rem; color: var(--text-dark); margin-bottom: 5px; }
+        header p { color: var(--accent-blue); font-weight: 600; font-size: 0.8rem; letter-spacing: 3px; margin-bottom: 30px;}
+
+        /* Flow Area */
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 50px;
+            position: relative;
+            height: 120px;
+        }
+
+        .node {
+            display: none; /* Initially hidden */
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            z-index: 5;
+            transition: all 0.4s ease;
+            width: 80px;
+        }
+
+        .node.visible { display: flex; animation: nodeAppear 0.5s forwards; }
+
+        @keyframes nodeAppear {
+            from { opacity: 0; transform: scale(0.5); filter: blur(10px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .icon-box {
+            width: 55px;
+            height: 55px;
+            background: white;
+            border: 1px solid #ddd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .node span { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; text-align: center; font-weight: 800; text-transform: uppercase; color: #666; }
+
+        .connector {
+            flex-grow: 1;
+            height: 1px;
+            background: #ddd;
+            margin: 0 5px;
+            display: none;
+        }
+        .connector.visible { display: block; }
+
+        /* Active Glow State */
+        .node.active-glow .icon-box {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 20px rgba(9, 132, 227, 0.4), 
+                        inset 0 0 10px rgba(9, 132, 227, 0.2);
+            animation: pulseGlow 2s infinite alternate;
+        }
+        
+        .node.active-glow span { color: var(--accent-blue); }
+
+        @keyframes pulseGlow {
+            from { transform: scale(1.05); }
+            to { transform: scale(1.1); }
+        }
+
+        /* CTOS Callout */
+        .ctos-callout {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.98);
+            border-left: 5px solid var(--accent-blue);
+            padding: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 10;
+        }
+
+        .ctos-callout h3 { font-family: 'JetBrains Mono', monospace; color: var(--accent-blue); margin-bottom: 10px; font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 5px;}
+        .ctos-callout ul { list-style: none; }
+        .ctos-callout li { font-size: 0.85rem; margin-bottom: 6px; color: #333; line-height: 1.4; }
+        .ctos-callout li b { color: var(--accent-blue); }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 25px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 5%;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ddd;
+            padding: 10px 25px;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #000;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .nav-btn:hover { background: var(--accent-blue); color: white; }
+    </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+<div id="packet-flow"></div>
+
+<div class="container">
+    <header>
+        <h1>How the Internet Works</h1>
+        <p>> NETWORK_TRAFFIC_ANALYSIS_SESSION</p>
+    </header>
+
+    <div class="flow-container" id="flow">
+        <div class="node visible active-glow" id="n1" onclick="unlockNext(1)">
+            <div class="icon-box"><i data-lucide="smartphone"></i></div>
+            <span>User 1</span>
+        </div>
+        <div class="connector" id="c1"></div>
+
+        <div class="node" id="n2" onclick="unlockNext(2)">
+            <div class="icon-box"><i data-lucide="wifi"></i></div>
+            <span>Router</span>
+        </div>
+        <div class="connector" id="c2"></div>
+
+        <div class="node" id="n3" onclick="unlockNext(3)">
+            <div class="icon-box"><i data-lucide="tower-control"></i></div>
+            <span>ISP</span>
+        </div>
+        <div class="connector" id="c3"></div>
+
+        <div class="node" id="n4" onclick="unlockNext(4)">
+            <div class="icon-box"><i data-lucide="database"></i></div>
+            <span>DNS</span>
+        </div>
+        <div class="connector" id="c4"></div>
+
+        <div class="node" id="n5" onclick="unlockNext(5)">
+            <div class="icon-box"><i data-lucide="map"></i></div>
+            <span>Backbone</span>
+        </div>
+        <div class="connector" id="c5"></div>
+
+        <div class="node" id="n6" onclick="unlockNext(6)">
+            <div class="icon-box"><i data-lucide="server"></i></div>
+            <span>Instagram</span>
+        </div>
+        <div class="connector" id="c6"></div>
+
+        <div class="node" id="n7" onclick="unlockNext(7)">
+            <div class="icon-box"><i data-lucide="map"></i></div>
+            <span>Backbone (Return)</span>
+        </div>
+        <div class="connector" id="c7"></div>
+
+        <div class="node" id="n8" onclick="unlockNext(8)">
+            <div class="icon-box"><i data-lucide="tower-control"></i></div>
+            <span>User 2 ISP</span>
+        </div>
+        <div class="connector" id="c8"></div>
+
+        <div class="node" id="n9" onclick="unlockNext(9)">
+            <div class="icon-box"><i data-lucide="router"></i></div>
+            <span>User 2 Router</span>
+        </div>
+        <div class="connector" id="c9"></div>
+
+        <div class="node" id="n10" onclick="unlockNext(10)">
+            <div class="icon-box"><i data-lucide="smartphone"></i></div>
+            <span>User 2</span>
+        </div>
+    </div>
+
+    <div class="ctos-callout" id="callout">
+        <h3 id="callout-title">Source Node</h3>
+        <ul id="callout-list"></ul>
+    </div>
+</div>
+
+<div class="nav-controls">
+    <a href="cybersecurity-demo.html" class="nav-btn"><--</a>
+    <a href="slide3.html" class="nav-btn">--></a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+    lucide.createIcons();
+
+    const nodeInfo = {
+        1: { title: "User 1 (Sender – Instagram App)", points: ["<b>User Activity:</b> Opens Instagram and types 'Hi'.", "<b>Action:</b> Presses Send.", "<b>Data Creation:</b> App generates packet with Message, IDs, and Timestamp.", "<b>Encryption:</b> Securely locked at the source."] },
+        2: { title: "Router / Mobile Network", points: ["<b>DLink/TPLink:</b> Assigns local Private IP.", "<b>NAT:</b> Maps local IP to a Public IP for web travel.", "<b>Cellular:</b> Towers manage routing for mobile users."] },
+        3: { title: "ISP (Internet Service Provider)", points: ["<b>Providers:</b> Airtel, Jio, or VI.", "<b>Role:</b> Gateway to the Internet. Routes packets to major exchanges."] },
+        4: { title: "DNS Resolution", points: ["<b>Process:</b> Translates 'instagram.com' to 157.240.22.174.", "<b>Servers:</b> ISP DNS or Google/Cloudflare Public DNS."] },
+        5: { title: "Global Internet Backbone", points: ["<b>Undersea Cables:</b> Massive fiber networks crossing oceans.", "<b>Tier-1 Routers:</b> Route data between countries at light speed."] },
+        6: { title: "Instagram Servers (Meta Data Center)", points: ["<b>Processing:</b> Receives data, verifies sender, identifies receiver.", "<b>Middleman:</b> Both users talk to the server, never directly to each other."] },
+        7: { title: "Global Internet Backbone (Return Path)", points: ["<b>Return Journey:</b> Instagram server pushes the response back into the global fiber network.", "<b>Routing:</b> The backbone identifies the path to User 2's specific region."] },
+        8: { title: "User 2's ISP (Receiver Side)", points: ["<b>Local Routing:</b> Receives data from the backbone for its specific customer.", "<b>Identification:</b> Locates User 2's active IP address on the network."] },
+        9: { title: "User 2 Router / Mobile Network", points: ["<b>Final Jump:</b> Directs packet to User 2's device via MAC address.", "<b>Network:</b> Packet moves through home Wi-Fi or local cellular tower."] },
+        10: { title: "User 2 – Instagram App", points: ["<b>Final Delivery:</b> Device receives and decrypts the packet.", "<b>User View:</b> Notification appears and 'Hi' is displayed."] }
+    };
+
+    function unlockNext(id) {
+        const callout = document.getElementById('callout');
+        const list = document.getElementById('callout-list');
+        const title = document.getElementById('callout-title');
+        const packet = document.getElementById('packet-flow');
+        
+        // Update Information
+        title.innerText = nodeInfo[id].title;
+        list.innerHTML = nodeInfo[id].points.map(p => `<li>${p}</li>`).join('');
+        callout.style.display = 'block';
+
+        // Manage Node Glow
+        document.querySelectorAll('.node').forEach(n => n.classList.remove('active-glow'));
+        const currentNode = document.getElementById('n'+id);
+        currentNode.classList.add('active-glow');
+
+        // Next Node Logic
+        let nextId = id + 1;
+        const nextNode = document.getElementById('n' + nextId);
+        const connector = document.getElementById('c' + id);
+
+        if (nextNode) {
+            // FIX: Make nextNode temporarily visible to calculate coordinates correctly
+            nextNode.style.display = 'flex';
+            nextNode.style.visibility = 'hidden';
+
+            const startRect = currentNode.querySelector('.icon-box').getBoundingClientRect();
+            const endRect = nextNode.getBoundingClientRect();
+
+            // Reset packet to Current Position
+            packet.style.transition = 'none';
+            packet.style.display = 'block';
+            packet.style.opacity = '1';
+            packet.style.left = (startRect.left + (startRect.width / 2) - 7) + 'px';
+            packet.style.top = (startRect.top + (startRect.height / 2) - 7) + 'px';
+
+            // Start Flight
+            setTimeout(() => {
+                packet.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                packet.style.left = (endRect.left + (endRect.width / 2) - 7) + 'px';
+                packet.style.top = (endRect.top + (endRect.height / 2) - 7) + 'px';
+                
+                // On Arrival
+                setTimeout(() => {
+                    if (connector) connector.classList.add('visible');
+                    nextNode.style.visibility = 'visible';
+                    nextNode.classList.add('visible');
+                    
+                    // Fade out packet
+                    packet.style.opacity = '0';
+                    setTimeout(() => { packet.style.display = 'none'; }, 300);
+                }, 600); 
+            }, 50);
+        }
+    }
+
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 50, "density": { "enable": true, "value_area": 1000 } },
+            "color": { "value": "#0984e3" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.2 },
+            "size": { "value": 2 },
+            "line_linked": { "enable": true, "distance": 180, "color": "#000", "opacity": 0.05, "width": 1 },
+            "move": { "enable": true, "speed": 1 }
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide 7 | Cybersecurity CIA Vertical Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;800&family=Inter:wght@300;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-color: #fcfcfc;
+            --grid-color: rgba(0, 0, 0, 0.04);
+            --accent-blue: #0984e3;
+            --text-dark: #1e272e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { height: 100%; overflow-x: hidden; overflow-y: auto; font-family: 'Inter', sans-serif; background-color: var(--bg-color); }
+
+        /* FIXED BACKGROUND GRID */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        #particles-js { position: fixed; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+        .container { position: relative; z-index: 10; min-height: 100vh; padding: 60px; display: flex; flex-direction: column; align-items: flex-start; }
+
+        .intro-area { margin-bottom: 40px; opacity: 0; transform: translateY(-20px); transition: 1s forwards; width: 100%; }
+        .intro-area.visible { opacity: 1; transform: translateY(0); }
+        .intro-area h1 { font-family: 'JetBrains Mono'; font-size: 2rem; color: var(--text-dark); }
+        .intro-area p { font-family: 'JetBrains Mono'; color: var(--accent-blue); font-size: 0.9rem; margin-top: 5px; }
+
+        /* VERTICAL LAYOUT WRAPPER */
+        .cia-vertical-wrapper { display: flex; flex-direction: column; gap: 30px; width: 100%; align-items: flex-start; }
+
+        .cia-row { display: flex; align-items: center; gap: 40px; width: 100%; }
+
+        /* CIRCLE NODES */
+        .hub-node {
+            flex-shrink: 0;
+            width: 80px; height: 80px; border-radius: 50%; background: white;
+            border: 2px solid #ddd; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 20;
+        }
+        .hub-node:hover { border-color: var(--accent-blue); transform: scale(1.1); }
+        .hub-node.active { border-color: var(--accent-blue); background: var(--accent-blue); color: white; transform: scale(1.1); box-shadow: 0 0 25px rgba(9, 132, 227, 0.3); }
+        .hub-node span { font-family: 'JetBrains Mono'; font-weight: 800; font-size: 1.4rem; }
+
+        /* DATA STRIP (HORIZONTAL EXPANSION) */
+        .data-strip {
+            flex-grow: 1;
+            max-width: 0;
+            overflow: hidden;
+            opacity: 0;
+            background: white;
+            border-left: 5px solid var(--accent-blue);
+            padding: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+        }
+        .data-strip.active { 
+            max-width: 1000px; 
+            opacity: 1; 
+            padding: 25px 30px; 
+            white-space: normal;
+        }
+
+        .strip-header { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .strip-header h2 { font-family: 'JetBrains Mono'; font-size: 1.1rem; color: var(--accent-blue); text-transform: uppercase; }
+        
+        .info-flex { display: flex; flex-wrap: wrap; gap: 10px; }
+        .info-item { 
+            font-family: 'JetBrains Mono'; font-size: 0.8rem; color: #555; padding: 8px 12px; 
+            background: #f9f9f9; border-radius: 4px; display: flex; align-items: center; gap: 8px;
+            border: 1px solid #eee;
+        }
+        .info-item::before { content: ">"; color: var(--accent-blue); font-weight: 800; }
+
+        .final-quote { 
+            margin-top: 50px; font-family: 'JetBrains Mono'; font-style: italic; 
+            color: #666; font-size: 1.1rem; opacity: 0; transition: 1.5s; width: 100%; text-align: center;
+        }
+        .final-quote.visible { opacity: 1; }
+
+        .nav-controls { position: fixed; bottom: 25px; width: 100%; display: flex; justify-content: space-between; padding: 0 5%; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.95); border: 1px solid #ddd; padding: 12px 25px; text-decoration: none; color: #000; font-family: 'JetBrains Mono'; font-size: 0.8rem; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container">
+    <div class="intro-area" id="intro">
+        <h1>Total Security<br> Protecting Confidentiality, Integrity & Availability</h1>
+        <p><br><br>To secure any system, organization, or application, we must protect:</p>
+    </div>
+
+    <div class="cia-vertical-wrapper">
+        <div class="cia-row">
+            <div class="hub-node" id="node-c" onclick="toggleData('c')"><span>C</span></div>
+            <div class="data-strip" id="strip-c">
+                <div class="strip-header"><i data-lucide="lock"></i><h2>Confidentiality (Prevent Unauthorized Access)</h2></div>
+                <div class="info-flex">
+                    <div class="info-item">Strong Passwords</div>
+                    <div class="info-item">Multi-Factor Authentication (MFA)</div>
+                    <div class="info-item">Encryption (At Rest & In Transit)</div>
+                    <div class="info-item">Access Control (Least Privilege)</div>
+                    <div class="info-item">Security Awareness Training</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cia-row">
+            <div class="hub-node" id="node-i" onclick="toggleData('i')"><span>I</span></div>
+            <div class="data-strip" id="strip-i">
+                <div class="strip-header"><i data-lucide="file-check"></i><h2>Integrity (Prevent Data Tampering)</h2></div>
+                <div class="info-flex">
+                    <div class="info-item">Role-Based Access Control</div>
+                    <div class="info-item">Hashing & Validation</div>
+                    <div class="info-item">Logging & Monitoring</div>
+                    <div class="info-item">Change Management</div>
+                    <div class="info-item">Version Control</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cia-row">
+            <div class="hub-node" id="node-a" onclick="toggleData('a')"><span>A</span></div>
+            <div class="data-strip" id="strip-a">
+                <div class="strip-header"><i data-lucide="settings"></i><h2>Availability (Prevent Downtime)</h2></div>
+                <div class="info-flex">
+                    <div class="info-item">Regular Backups</div>
+                    <div class="info-item">Redundancy Systems</div>
+                    <div class="info-item">DDoS Protection</div>
+                    <div class="info-item">Load Balancing</div>
+                    <div class="info-item">Incident Response Planning</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="final-quote" id="quote">“If CIA is protected, security is working.”</div>
+</div>
+
+<div class="nav-controls">
+    <a href="slide6.html" class="nav-btn"><--</a>
+    <a href="final.html" class="nav-btn">[X]</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+    lucide.createIcons();
+
+    window.onload = () => {
+        document.getElementById('intro').classList.add('visible');
+    };
+
+    function toggleData(type) {
+        const node = document.getElementById('node-' + type);
+        const strip = document.getElementById('strip-' + type);
+        
+        // Toggle active class on node and strip
+        node.classList.toggle('active');
+        strip.classList.toggle('active');
+
+        // Reveal quote if any strip is active
+        const anyActive = document.querySelectorAll('.data-strip.active').length > 0;
+        if (anyActive) {
+            document.getElementById('quote').classList.add('visible');
+        } else {
+            document.getElementById('quote').classList.remove('visible');
+        }
+    }
+
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 50, "density": { "enable": true, "value_area": 1000 } },
+            "color": { "value": "#0984e3" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.2 },
+            "size": { "value": 2 },
+            "line_linked": { "enable": true, "distance": 180, "color": "#000", "opacity": 0.05, "width": 1 },
+            "move": { "enable": true, "speed": 1 }
+        }
+    });
+</script>
+
+</body>
+</html>

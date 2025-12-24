@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide 5 | Phishing Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;800&family=Inter:wght@300;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-color: #fcfcfc;
+            --grid-color: rgba(0, 0, 0, 0.04);
+            --accent-blue: #0984e3;
+            --text-dark: #1e272e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background-color: var(--bg-color); }
+
+        /* PERSISTENT GRID BACKGROUND */
+        body {
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+        /* IMAGE ROW STYLING (SINGLE BOTTOM LINE) */
+        .image-row-container {
+            position: fixed;
+            bottom: 80px; /* Positioned above the back/next buttons */
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            z-index: 5;
+            padding: 0 5%;
+        }
+
+        .visual-panel { 
+            flex: 1; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            background: transparent; 
+            border: none; 
+            padding: 10px; 
+            box-shadow: none; 
+            border-radius: 0; 
+        }
+
+        .attack-img { 
+            max-width: 350px; /* Adjusted size for a row of 5 */
+            height: auto; 
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1)); 
+        }
+
+        .container { position: relative; z-index: 10; height: 100vh; width: 100%; padding: 60px; display: flex; flex-direction: column; }
+
+        /* TITLE WITH BLUE FISH HOOK */
+        .phishing-header { display: flex; align-items: center; gap: 5px; margin-bottom: 40px; }
+        .phishing-header h1 { font-family: 'JetBrains Mono', monospace; font-size: 3.5rem; color: var(--text-dark); }
+        .hook-svg { width: 50px; height: 80px; stroke: var(--accent-blue); stroke-width: 4; fill: none; margin-top: -10px; }
+
+        /* CONTENT GRID */
+        .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; width: 80%; }
+        
+        .card { background: white; border: 1px solid #ddd; padding: 25px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); }
+        
+        .lure-btn {
+            width: 100%; background: #fff; border: 2px dashed var(--accent-blue); 
+            padding: 12px; font-family: 'JetBrains Mono'; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; gap: 15px; color: var(--accent-blue);
+            margin-bottom: 12px; transition: 0.3s;
+        }
+        .lure-btn:hover { background: var(--accent-blue); color: white; border-style: solid; }
+
+        .reveal-box { display: none; padding: 12px; border-left: 3px solid var(--accent-blue); margin-bottom: 15px; animation: slideIn 0.4s forwards; }
+        .reveal-box p { font-size: 0.9rem; line-height: 1.5; color: #444; margin-bottom: 8px; }
+
+        .say-callout { background: #2d3436; color: white; padding: 12px; font-family: 'JetBrains Mono'; font-size: 0.8rem; border-radius: 4px; margin-top: 10px; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* NAVIGATION CONTROLS */
+        .nav-controls { position: fixed; bottom: 25px; width: 100%; display: flex; justify-content: space-between; padding: 0 5%; z-index: 100; }
+        .nav-btn { background: rgba(255,255,255,0.9); border: 1px solid #ddd; padding: 10px 25px; text-decoration: none; color: #000; font-family: 'JetBrains Mono'; font-size: 0.8rem; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container">
+    <div class="phishing-header">
+        <h1>P<span style="color:var(--accent-blue)">his</span>hing</h1>
+        <svg class="hook-svg" viewBox="0 0 50 100">
+            <path d="M25,0 V70 Q25,95 5,95 T-15,70" />
+            <path d="M5,85 L-5,95 L5,105" transform="rotate(45 -5 95)"/>
+        </svg>
+    </div>
+
+    <div class="content-grid">
+        <div class="card">
+            <button class="lure-btn" onclick="toggleReveal('what-is')"><i data-lucide="help-circle"></i> WHAT IS PHISHING?</button>
+            <div id="what-is" class="reveal-box">
+                <p>• A <b>Social Engineering</b> attack.</p>
+                <p>• Tricks users into giving sensitive data.</p>
+                <p>• Targets <b>Humans</b>, not systems.</p>
+                <div class="say-callout">🗣“Phishing attacks human trust.”</div>
+            </div>
+
+            <button class="lure-btn" onclick="toggleReveal('why-works')"><i data-lucide="zap"></i> WHY IT WORKS?</button>
+            <div id="why-works" class="reveal-box">
+                <p>• No technical hacking required.</p>
+                <p>• Uses emotions instead of software exploits.</p>
+                <p>• Works even on secure systems.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="font-family:'JetBrains Mono'; margin-bottom:15px; color:#636e72;">> PSYCHOLOGICAL_TRICKS</h3>
+            
+            <button class="lure-btn" onclick="toggleReveal('t1')"><i data-lucide="timer"></i> URGENCY</button>
+            <div id="t1" class="reveal-box">
+                <p>“Act now, account blocked!” — Panic bypasses logic.</p>
+            </div>
+
+            <button class="lure-btn" onclick="toggleReveal('t2')"><i data-lucide="shield-alert"></i> AUTHORITY & FEAR</button>
+            <div id="t2" class="reveal-box">
+                <p>• <b>Authority:</b> Fake CEO or IT Support requests.</p>
+                <p>• <b>Fear:</b> Legal warnings or security alerts.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="image-row-container">
+    <div class="visual-panel"><img src="img1.png" class="attack-img"></div>
+    <div class="visual-panel"><img src="img2.png" class="attack-img"></div>
+    <div class="visual-panel"><img src="img3.png" class="attack-img"></div>
+    <div class="visual-panel"><img src="img4.png" class="attack-img"></div>
+    <div class="visual-panel"><img src="img5.png" class="attack-img"></div>
+</div>
+
+<div class="nav-controls">
+    <a href="slide4.html" class="nav-btn"><--</a>
+    <a href="slide6.html" class="nav-btn">--></a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+    lucide.createIcons();
+
+    function toggleReveal(id) {
+        const el = document.getElementById(id);
+        el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 50, "density": { "enable": true, "value_area": 1000 } },
+            "color": { "value": "#0984e3" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.2 },
+            "size": { "value": 2 },
+            "line_linked": { "enable": true, "distance": 180, "color": "#000", "opacity": 0.05, "width": 1 },
+            "move": { "enable": true, "speed": 1 }
+        }
+    });
+</script>
+
+</body>
+</html>
